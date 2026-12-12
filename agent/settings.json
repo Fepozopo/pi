@@ -1,11 +1,7 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
-  "lastChangelogVersion": "1.8.0",
-  "selfUpdateCommand": [
-    "brew",
-    "upgrade",
-    "pi-coding-agent"
-  ],
+  "lastChangelogVersion": "1.9.0",
+  "selfUpdateCommand": ["brew", "upgrade", "pi-coding-agent"],
   "tuiMode": "regular",
   "theme": "catppuccin-mocha",
   "cacheWarming": "streaming",
@@ -22,11 +18,9 @@
     "openai-codex/gpt-6-luna",
     "openai-codex/gpt-6.1-terra",
     "openai-codex/gpt-6.2-sol",
-    "openai-codex/gpt-6.2-astra"
+    "openai-codex/gpt-6.3-astra"
   ],
-  "packages": [
-    "npm:pi-web-access"
-  ],
+  "packages": ["npm:pi-web-access"],
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0"
   }
