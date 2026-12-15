@@ -25,7 +25,10 @@ ALWAYS prefer MCP graph tools over grep/glob/file-search for code discovery.
 - Searching non-code files (Dockerfiles, shell scripts, configs)
 - When MCP tools return insufficient results
 
-### Examples
+### Calling tools
+`tool(param=...)` here is shorthand for a tool name plus its parameters, not literal syntax. Native MCP call: tool `search_graph` with arguments `{"project": "<name from list_projects>", "name_pattern": ".*OrderHandler.*"}`. Code-execution harness: e.g. `tools["codebase-memory-mcp"].search_graph({ project: "<name from list_projects>", name_pattern: ".*OrderHandler.*" })`. List the server's tools before assuming one is missing.
+
+### Examples (shorthand)
 - Find a handler: `search_graph(name_pattern=".*OrderHandler.*")`
 - Who calls it: `trace_path(function_name="OrderHandler", direction="inbound")`
 - Read source: `get_code_snippet(qualified_name="pkg/orders.OrderHandler")`

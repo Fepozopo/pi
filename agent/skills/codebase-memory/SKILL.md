@@ -7,6 +7,10 @@ description: "Use the codebase knowledge graph for structural code queries. Trig
 
 Graph tools return precise structural results in ~500 tokens vs ~80K for grep.
 
+## Calling Tools
+
+`tool(param=...)` in this file is shorthand for a tool name plus its parameters, not literal syntax. Native MCP call: tool `search_graph` with arguments `{"project": "<name from list_projects>", "name_pattern": ".*OrderHandler.*"}`. Code-execution harness: e.g. `tools["codebase-memory-mcp"].search_graph({ project: "<name from list_projects>", name_pattern: ".*OrderHandler.*" })`. List the server's tools before assuming one is missing.
+
 ## Quick Decision Matrix
 
 | Question | Tool call |
@@ -15,7 +19,7 @@ Graph tools return precise structural results in ~500 tokens vs ~80K for grep.
 | What does X call? | `trace_path(direction="outbound")` |
 | Full call context | `trace_path(direction="both")` |
 | Find by name pattern | `search_graph(name_pattern="...")` |
-| Dead code | `search_graph(max_degree=0, exclude_entry_points=true)` |
+| Dead-code candidates | `query_graph` with inbound `NOT EXISTS` (see below) |
 | Cross-service edges | `query_graph` with Cypher |
 | Impact of local changes | `detect_changes()` |
 | Risk-classified trace | `trace_path(risk_labels=true)` |
@@ -45,15 +49,22 @@ Graph tools return precise structural results in ~500 tokens vs ~80K for grep.
 - A child without MCP tools must not call or claim MCP access. It should work from the supplied evidence and use read/grep on exact source, especially every reported missed-coverage range.
 
 ## Quality Analysis
-- Dead code: `search_graph(max_degree=0, exclude_entry_points=true)`
+- No indexed callers: use `query_graph` with:
+  `MATCH (f:Function) WHERE NOT EXISTS { (f)<-[:CALLS]-() } AND NOT EXISTS { (f)<-[:CALL_REFERENCE]-() } RETURN f.name, f.file_path`
+  (one edge type per EXISTS; a callback passed by reference has a CALL_REFERENCE). Repeat for `Method` as needed. These are candidates: verify coverage, entry points, callbacks and dynamic dispatch before removing code.
+- `search_graph(max_degree=0, exclude_entry_points=true)` finds isolated symbols: degree is incoming plus outgoing CALLS/USAGE/CALL_REFERENCE/INHERITS/IMPLEMENTS. An uncalled function that calls another function is not isolated.
 - High fan-out: `search_graph(min_degree=10, relationship="CALLS", direction="outbound")`
 - High fan-in: `search_graph(min_degree=10, relationship="CALLS", direction="inbound")`
 
-## 15 MCP Tools
+## 17 MCP Tools
 `index_repository`, `index_status`, `list_projects`, `delete_project`,
 `search_graph`, `search_code`, `trace_path`, `detect_changes`,
-`query_graph`, `get_graph_schema`, `get_code_snippet`, `get_architecture`,
-`check_index_coverage`, `manage_adr`, `ingest_traces`
+`query_graph`, `get_graph_schema`, `get_code_snippet`, `get_file_outline`,
+`get_architecture`, `compare_graphs`, `check_index_coverage`, `manage_adr`,
+`ingest_traces`
+
+## Semantic Queries
+`search_graph(semantic_query=["handle","scan"])` takes individual keywords, not natural-language sentences. Each array element is looked up as one token, and the score is the minimum cosine across elements. Unknown tokens use deterministic sparse-random vectors, so they can suppress useful matches. Use `query` for BM25 text search. A non-empty `semantic_query` cannot be combined with `query`; an empty array is ignored.
 
 ## Edge Types
 CALLS, HTTP_CALLS, ASYNC_CALLS, SPAWNS, DATA_FLOWS, IMPORTS, DEFINES, DEFINES_METHOD,
