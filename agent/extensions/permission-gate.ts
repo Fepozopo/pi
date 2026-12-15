@@ -9,7 +9,6 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 export default function (pi: ExtensionAPI) {
   const dangerousPatterns = [
-    /\brm\s+(-rf?|--recursive)/i,
     /\bsudo\b/i,
     /\b(chmod|chown)\b.*777/i,
     /\bgit\s+add\b/i,
